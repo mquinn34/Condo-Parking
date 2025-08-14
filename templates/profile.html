@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h5 mb-3">Your profile</h1>
+
+        {% with msgs = get_flashed_messages(with_categories=true) %}
+          {% if msgs %}
+            {% for cat, msg in msgs %}
+              <div class="alert alert-{{ cat }} small">{{ msg }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+          {{ pform.hidden_tag() }}
+          <div class="mb-3">
+            {{ pform.name.label }} {{ pform.name(class="form-control") }}
+            {% for err in pform.name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ pform.unit.label }} {{ pform.unit(class="form-control") }}
+            {% for err in pform.unit.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="d-grid">{{ pform.submit(class="btn btn-primary") }}</div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 mb-3">Change password</h2>
+        <form method="POST">
+          {{ pwform.hidden_tag() }}
+          <div class="mb-3">
+            {{ pwform.new_password.label }} {{ pwform.new_password(class="form-control") }}
+            {% for err in pwform.new_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ pwform.confirm.label }} {{ pwform.confirm(class="form-control") }}
+            {% for err in pwform.confirm.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="d-grid">{{ pwform.submit_pw(class="btn btn-outline-primary") }}</div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="my-4">
+<h2 class="h6 mb-3">Your reservations</h2>
+
+<div class="table-responsive">
+  <table class="table table-sm table-bordered align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Dates</th>
+        <th>Car Make</th>
+        <th>Car Model</th>
+        <th>Color</th>
+        <th>Plate</th>
+        <th class="text-nowrap">Delete</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if my_reservations %}
+        {% for r in my_reservations %}
+          <tr>
+            <td>
+              {% if r.start_date == r.end_date %}
+                {{ r.start_date.strftime("%m/%d/%Y") }}
+              {% else %}
+                {{ r.start_date.strftime("%m/%d/%Y") }} → {{ r.end_date.strftime("%m/%d/%Y") }}
+              {% endif %}
+            </td>
+            <td>{{ r.car_make }}</td>
+            <td>{{ r.car_model }}</td>
+            <td>{{ r.car_color }}</td>
+            <td>{{ r.car_plate }}</td>
+            <td class="text-nowrap">
+              <form method="POST" action="{{ url_for('delete_reservation', res_id=r.id) }}"
+                    onsubmit="return confirm('Delete this reservation?');">
+                {% if csrf_token is defined %}
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% endif %}
+                <button class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted small py-4">
+            You have no reservations yet.
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

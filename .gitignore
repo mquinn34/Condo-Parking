@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.env
+.venv/
+venv/
+ENV/
+pip-wheel-metadata/
+
+# OS
+.DS_Store
+
+# Flask and local data
+instance/
+*.sqlite3
+*.db
+
+# IDE
+.vscode/
+.idea/
